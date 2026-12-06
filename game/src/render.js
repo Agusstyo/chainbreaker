@@ -764,18 +764,18 @@ export function drawTrapExampleStrip(ctx, x, y) {
   ctx.stroke();
   const breakTile = { entry: { word: "XANTHOMA", by: "player", points: 0, isTrapEnding: false }, x: x + 204, y: y, width: 188, height: 38, centerX: x + 298, centerY: y + 19 };
   drawChainTile(ctx, breakTile, true, false);
-  roundedRect(ctx, x + 404, y + 4, 172, 30, 15);
+  roundedRect(ctx, x + 404, y + 2, 192, 34, 17);
   ctx.fillStyle = PALETTE.tealGlow;
   ctx.fill();
   ctx.fillStyle = "#0c2b28";
-  ctx.font = "800 16px " + CONDENSED_STACK;
+  ctx.font = "800 20px " + CONDENSED_STACK;
   ctx.textAlign = "center";
-  ctx.fillText("+50 CHAINBREAK", x + 490, y + 20);
+  ctx.fillText("+50 CHAINBREAK", x + 500, y + 20);
   ctx.textAlign = "left";
   ctx.fillStyle = PALETTE.mutedText;
   ctx.font = "600 12px " + FONT_STACK;
-  ctx.fillText("6+ letters", x + 586, y + 12);
-  ctx.fillText("breaks it", x + 586, y + 27);
+  ctx.fillText("6+ letters", x + 606, y + 12);
+  ctx.fillText("breaks it", x + 606, y + 27);
 }
 
 // Cover scene: title, how-to panel, and the live board after exchange one.
@@ -900,7 +900,7 @@ export function drawEndScene(ctx, duel) {
   ctx.fillText("FINAL SCORE", 640, 222);
   const stats = [
     { label: "LONGEST WORD", value: duel.longestWord || "EMBER", sub: (duel.longestWord || "EMBER").length + " LETTERS" },
-    { label: "CHAINBREAKS", value: String(duel.playerChainbreaks), sub: "TRAPS BROKEN" },
+    { label: "CHAINBREAKS", value: String(duel.playerChainbreaks), sub: "OF " + duel.chain.filter((entry) => entry.by === "warden" && entry.isTrapEnding).length + " TRAPS" },
     { label: "BEST STREAK", value: String(duel.bestStreak), sub: "IN A ROW" },
     { label: "HINTS USED", value: String(duel.hintsUsed), sub: "OF 3" }
   ];

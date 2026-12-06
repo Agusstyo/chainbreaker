@@ -159,7 +159,7 @@ export function stageTrapScene(seed) {
   duel.playerScore = Math.max(0, duel.playerScore - 25);
   duel.hintWord = "XANTHOMA";
   duel.hintMessage = "Hint: XANTHOMA (-25)";
-  duel.typedWord = "";
+  duel.typedWord = "XANTH";
   stageFuseFraction(duel.fuse, 0.45);
   duel.wardenMood = "smug";
   duel.wardenSpeech = "A trap. Answer THAT.";
