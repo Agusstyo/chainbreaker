@@ -106,19 +106,19 @@ export function cardShortLabel(card) {
 export function cardRuleText(card) {
   switch (card.kind) {
     case "minLength":
-      return "Every word needs at least " + card.length + " letters.";
+      return "At least " + card.length + " letters.";
     case "bannedLetter":
-      return "No word may contain the letter " + card.letter + ".";
+      return "No " + card.letter + " anywhere.";
     case "mustContain":
-      return "Every word must contain the letter " + card.letter + ".";
+      return "Contains " + card.letter + ".";
     case "endVowel":
-      return "Every word must end in a vowel: A E I O U.";
+      return "Ends A E I O U.";
     case "doubleLetter":
-      return "Every word needs a double letter, like LL or EE.";
+      return "Needs a double letter.";
     case "longBonus":
-      return "Words of 8 or more letters earn +15 bonus points.";
+      return "8+ letters: +15.";
     case "distinctBonus":
-      return "Words with no repeated letter earn +20 bonus points.";
+      return "No repeats: +20.";
     default:
       return "Follow the card.";
   }

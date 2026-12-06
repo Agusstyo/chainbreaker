@@ -170,7 +170,7 @@ export function layoutCardRects(duel) {
   const cardWidth = 288;
   const gap = 14;
   duel.activeCards.forEach((card, index) => {
-    rects.push({ x: 24 + index * (cardWidth + gap), y: 126, width: cardWidth, height: 96, card: card, index: index });
+    rects.push({ x: 24 + index * (cardWidth + gap), y: 150, width: cardWidth, height: 96, card: card, index: index });
   });
   return rects;
 }
@@ -264,15 +264,15 @@ export function drawConstraintCard(ctx, rect, duel) {
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = PALETTE.cardRed;
-  ctx.font = "800 21px " + CONDENSED_STACK;
-  ctx.fillText(cardShortLabel(card), rect.x + 14, rect.y + 16);
+  ctx.font = "800 24px " + CONDENSED_STACK;
+  ctx.fillText(cardShortLabel(card), rect.x + 14, rect.y + 14);
   ctx.fillStyle = "#4a3a20";
-  ctx.font = "600 15px " + FONT_STACK;
-  drawWrappedText(ctx, cardRuleText(card), rect.x + 14, rect.y + 44, rect.width - 52, 18);
+  ctx.font = "700 20px " + FONT_STACK;
+  drawWrappedText(ctx, cardRuleText(card), rect.x + 14, rect.y + 46, rect.width - 52, 24);
   drawTickMark(ctx, rect.x + rect.width - 24, rect.y + 30, cardTickState(duel, card));
   ctx.fillStyle = "#8a7a55";
   ctx.font = "600 12px " + FONT_STACK;
-  ctx.fillText("CLICK TO ENLARGE", rect.x + 14, rect.y + rect.height - 16);
+  ctx.fillText("CLICK TO ENLARGE", rect.x + 14, rect.y + rect.height - 18);
 }
 
 // Score panel for one duelist.
@@ -533,7 +533,7 @@ export function drawBanners(ctx, duel) {
   const previous = duel.chain[duel.chain.length - 1];
   const trapActive = duel.phase === "playerTurn" && previous && previous.by === "warden" && previous.isTrapEnding;
   if (trapActive) {
-    roundedRect(ctx, 330, 232, 620, 40, 10);
+    roundedRect(ctx, 330, 256, 620, 40, 10);
     ctx.fillStyle = "rgba(179,39,30,0.92)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
@@ -543,9 +543,9 @@ export function drawBanners(ctx, duel) {
     ctx.font = "800 23px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 253);
+    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 277);
   } else if (multiplier >= 3 && duel.phase === "playerTurn") {
-    roundedRect(ctx, 470, 232, 340, 40, 10);
+    roundedRect(ctx, 470, 256, 340, 40, 10);
     ctx.fillStyle = "rgba(255,140,66,0.94)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
@@ -555,7 +555,7 @@ export function drawBanners(ctx, duel) {
     ctx.font = "800 30px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("STREAK x3", 640, 253);
+    ctx.fillText("STREAK x3", 640, 277);
   }
   if (duel.flashMs > 0) {
     ctx.save();
@@ -609,6 +609,83 @@ export function drawControlsFooter(ctx, duel) {
   ctx.fillText("EXCHANGE " + Math.min(12, duel.exchange) + "/12", 1256, 682);
 }
 
+// Score-race bar: proportional YOU (teal) vs WARDEN (gold) share of the
+// combined score, a white center tick at 50 percent, and a big delta chip
+// so the leader reads at contact-sheet size.
+export function drawRaceBar(ctx, duel) {
+  const x = 24;
+  const y = 120;
+  const width = 1232;
+  const height = 22;
+  const total = Math.max(1, duel.playerScore + duel.wardenScore);
+  const share = duel.playerScore / total;
+  const splitX = x + Math.round(width * share);
+  roundedRect(ctx, x, y, width, height, 11);
+  ctx.fillStyle = PALETTE.parchment;
+  ctx.fill();
+  ctx.save();
+  roundedRect(ctx, x, y, width, height, 11);
+  ctx.clip();
+  ctx.fillStyle = PALETTE.tealGlow;
+  ctx.fillRect(x, y, splitX - x, height);
+  ctx.restore();
+  roundedRect(ctx, x, y, width, height, 11);
+  ctx.strokeStyle = PALETTE.panelBorder;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x + width / 2 - 2, y - 4, 4, height + 8);
+  ctx.textBaseline = "middle";
+  ctx.font = "800 15px " + FONT_STACK;
+  ctx.fillStyle = "#0c2b28";
+  ctx.textAlign = "left";
+  ctx.fillText("YOU", x + 14, y + height / 2 + 1);
+  ctx.fillStyle = "#4a3a20";
+  ctx.textAlign = "right";
+  ctx.fillText("WARDEN", x + width - 14, y + height / 2 + 1);
+  const delta = duel.playerScore - duel.wardenScore;
+  const ahead = delta >= 0;
+  const chipWidth = 150;
+  const chipX = x + width / 2 - chipWidth / 2;
+  roundedRect(ctx, chipX, y - 6, chipWidth, 34, 17);
+  ctx.fillStyle = "#14102a";
+  ctx.fill();
+  ctx.strokeStyle = ahead ? PALETTE.tealGlow : PALETTE.parchment;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = ahead ? PALETTE.tealGlow : PALETTE.parchment;
+  ctx.font = "800 30px " + CONDENSED_STACK;
+  ctx.textAlign = "center";
+  ctx.fillText((ahead ? "+" : "") + delta + " YOU", x + width / 2, y + height / 2 + 1);
+  ctx.textBaseline = "top";
+}
+
+// Exchange pips: one per exchange, filled when played, current ringed.
+export function drawExchangePips(ctx, duel, centerX, cy) {
+  const played = Math.min(12, Math.max(0, duel.exchange - 1));
+  const spacing = 17;
+  const startX = centerX - spacing * 11 / 2;
+  for (let i = 0; i < 12; i++) {
+    const px = startX + i * spacing;
+    ctx.beginPath();
+    ctx.arc(px, cy, i === played ? 6.5 : 5, 0, Math.PI * 2);
+    if (i < played) {
+      ctx.fillStyle = PALETTE.tealGlow;
+      ctx.fill();
+    } else if (i === played) {
+      ctx.fillStyle = PALETTE.parchment;
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.tealGlow;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = PALETTE.panelBorder;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+}
+
 // Main duel board scene used by live play and the duel/trap screenshots.
 export function drawBoardScene(ctx, duel, tickBucket, thinkingDots) {
   drawBackground(ctx);
@@ -618,25 +695,27 @@ export function drawBoardScene(ctx, duel, tickBucket, thinkingDots) {
   ctx.textBaseline = "top";
   ctx.fillStyle = PALETTE.mutedText;
   ctx.font = "800 15px " + FONT_STACK;
-  ctx.fillText("EXCHANGE " + Math.min(12, duel.exchange) + " OF 12", 470, 22);
+  ctx.fillText("EXCHANGE " + Math.min(12, duel.exchange) + " OF 12", 470, 19);
+  drawExchangePips(ctx, duel, 470, 42);
   ctx.fillStyle = PALETTE.tealGlow;
-  ctx.font = "800 54px " + CONDENSED_STACK;
-  ctx.fillText(duel.requiredLetter, 470, 42);
+  ctx.font = "800 40px " + CONDENSED_STACK;
+  ctx.fillText(duel.requiredLetter, 470, 50);
   ctx.fillStyle = PALETTE.boneText;
-  ctx.font = "700 15px " + FONT_STACK;
-  ctx.fillText("NEXT WORD STARTS HERE", 470, 100);
+  ctx.font = "700 12px " + FONT_STACK;
+  ctx.fillText("NEXT WORD STARTS HERE", 470, 94);
   drawScorePanel(ctx, 616, 14, 300, "WARDEN", duel.wardenScore, duel.wardenHearts, duel.wardenStreak, false);
   drawWardenPanel(ctx, duel, thinkingDots);
+  drawRaceBar(ctx, duel);
   const cardRects = layoutCardRects(duel);
   cardRects.forEach((rect) => drawConstraintCard(ctx, rect, duel));
   if (cardRects.length === 0) {
-    drawPanel(ctx, 24, 126, 288, 84, PALETTE.panelBackground, PALETTE.panelBorder);
+    drawPanel(ctx, 24, 150, 288, 84, PALETTE.panelBackground, PALETTE.panelBorder);
     ctx.fillStyle = PALETTE.mutedText;
     ctx.font = "700 17px " + FONT_STACK;
     ctx.textAlign = "left";
-    ctx.fillText("No constraint cards yet.", 40, 158);
+    ctx.fillText("No constraint cards yet.", 40, 182);
   }
-  drawChainBoard(ctx, duel, 24, 230, 1232, 250, true);
+  drawChainBoard(ctx, duel, 24, 254, 1232, 226, true);
   drawBanners(ctx, duel);
   drawPressureFuse(ctx, duel, 24, 492, 852, tickBucket);
   drawTypedInput(ctx, duel, 24, 532, 852);
