@@ -172,11 +172,21 @@ export function stageTrapScene(seed) {
   return duel;
 }
 
-// End scene steps (search-tuned to YOU 1284 vs LEX 1102, grade A).
+// End scene steps (search-tuned to YOU 1168 vs LEX 1042, grade A).
 export const END_SCENE_STEPS = [
-  { kind: "exchange", player: "RHYTHMIC", warden: "MAGICAL" },
+  { kind: "exchange", player: "REFORM", warden: "MAXIMUM" },
+  { kind: "exchange", player: "MECHANIC", warden: "COMPLEX" },
+  { kind: "exchange", player: "XYLOPHONE", warden: "ELEPHANT" },
   { kind: "hint" },
-  { kind: "exchange", player: "LIZARD", warden: "DOLPHIN" }
+  { kind: "exchange", player: "TOGETHER", warden: "RHYTHMS" },
+  { kind: "exchange", player: "SPHINX", warden: "XANTHOMA" },
+  { kind: "exchange", player: "APPROACH", warden: "HARBOR" },
+  { kind: "exchange", player: "RHAPSODIC", warden: "CORRIDOR" },
+  { kind: "exchange", player: "RHYTHMIC", warden: "CLIMAX" },
+  { kind: "exchange", player: "XANTHIC", warden: "CYMBAL" },
+  { kind: "exchange", player: "LARYNX", warden: "XYLITOL" },
+  { kind: "exchange", player: "LUGGAGE", warden: "EXCHANGE" },
+  { kind: "exchange", player: "EXAMPLE", warden: "EVIDENCE" }
 ];
 
 // End scene: full 12-exchange duel finishing CHAINBROKEN with grade A.
@@ -184,11 +194,11 @@ export function stageEndScene(seed) {
   const duel = createDuel(seed);
   duel.shotMode = "end";
   duel.stagedDrawQueue = [
-    { kind: "bannedLetter", letter: "E" },
     { kind: "longBonus" },
-    { kind: "endVowel" },
+    { kind: "bannedLetter", letter: "E" },
     { kind: "minLength", length: 6 },
-    { kind: "doubleLetter" }
+    { kind: "bannedLetter", letter: "S" },
+    { kind: "endVowel" }
   ];
   duel.stagedSeedQueue = ["HARBOR", "LANTERN", "MEADOW"];
   startDuel(duel, { kind: "minLength", length: 5 }, "EMBER");
@@ -205,7 +215,7 @@ export function stageEndScene(seed) {
   duel.hintWord = "";
   duel.hintMessage = "";
   freezeForScreenshot(duel);
-  assertStagedState(duel, { playerScore: 1284, wardenScore: 1102 });
+  assertStagedState(duel, { playerScore: 1168, wardenScore: 1042 });
   if (duel.grade !== "A") throw new Error("staged end grade " + duel.grade + " != A");
   if (duel.playerChainbreaks !== 2) throw new Error("staged chainbreaks " + duel.playerChainbreaks);
   if (duel.bestStreak !== 5) throw new Error("staged best streak " + duel.bestStreak);
