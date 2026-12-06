@@ -509,22 +509,23 @@ export function drawButton(ctx, rect, label, sublabel, primary) {
   ctx.fillText(sublabel, rect.x + rect.width / 2, rect.y + rect.height / 2 + 16);
 }
 
-// Warden portrait panel with mood and speech.
+// Warden portrait panel with mood and speech. Compact height matches the
+// other top panels so the race bar sits fully below it with a clean gap.
 export function drawWardenPanel(ctx, duel, thinkingDots) {
-  drawPanel(ctx, 932, 14, 324, 196, PALETTE.panelBackground, PALETTE.panelBorder);
-  drawWardenPortrait(ctx, 1006, 96, 150, duel.wardenMood, thinkingDots);
+  drawPanel(ctx, 932, 14, 324, 100, PALETTE.panelBackground, PALETTE.panelBorder);
+  drawWardenPortrait(ctx, 976, 64, 82, duel.wardenMood, thinkingDots);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = PALETTE.tealGlow;
-  ctx.font = "800 17px " + FONT_STACK;
-  ctx.fillText(moodLabel(duel.wardenMood), 1092, 26);
+  ctx.font = "800 16px " + FONT_STACK;
+  ctx.fillText(moodLabel(duel.wardenMood), 1026, 22);
   ctx.fillStyle = PALETTE.boneText;
-  ctx.font = "600 17px " + FONT_STACK;
-  drawWrappedText(ctx, duel.wardenSpeech, 1092, 52, 152, 21);
+  ctx.font = "600 15px " + FONT_STACK;
+  drawWrappedText(ctx, duel.wardenSpeech, 1026, 44, 216, 19);
   const multiplier = streakMultiplier(Math.max(1, duel.wardenStreak));
   ctx.fillStyle = PALETTE.mutedText;
-  ctx.font = "800 17px " + CONDENSED_STACK;
-  ctx.fillText("WARDEN STREAK x" + multiplier, 1092, 168);
+  ctx.font = "800 15px " + CONDENSED_STACK;
+  ctx.fillText("WARDEN STREAK x" + multiplier, 1026, 86);
 }
 
 // Streak and trap banners over the chain board.
@@ -614,7 +615,7 @@ export function drawControlsFooter(ctx, duel) {
 // so the leader reads at contact-sheet size.
 export function drawRaceBar(ctx, duel) {
   const x = 24;
-  const y = 120;
+  const y = 124;
   const width = 1232;
   const height = 22;
   const total = Math.max(1, duel.playerScore + duel.wardenScore);
@@ -634,8 +635,8 @@ export function drawRaceBar(ctx, duel) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x + width / 2 - 3, y - 12, 6, 7);
-  ctx.fillRect(x + width / 2 - 3, y + height + 5, 6, 7);
+  ctx.fillRect(x + width / 2 - 3, y - 10, 6, 6);
+  ctx.fillRect(x + width / 2 - 3, y + height + 3, 6, 5);
   ctx.textBaseline = "middle";
   ctx.font = "800 15px " + FONT_STACK;
   ctx.fillStyle = "#0c2b28";
