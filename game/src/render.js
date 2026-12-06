@@ -634,8 +634,8 @@ export function drawRaceBar(ctx, duel) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x + width / 2 - 2, y - 10, 4, 5);
-  ctx.fillRect(x + width / 2 - 2, y + height + 5, 4, 5);
+  ctx.fillRect(x + width / 2 - 3, y - 12, 6, 7);
+  ctx.fillRect(x + width / 2 - 3, y + height + 5, 6, 7);
   ctx.textBaseline = "middle";
   ctx.font = "800 15px " + FONT_STACK;
   ctx.fillStyle = "#0c2b28";
