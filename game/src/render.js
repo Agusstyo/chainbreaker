@@ -797,10 +797,18 @@ export function drawCoverScene(ctx, duel) {
   ctx.font = "800 22px " + CONDENSED_STACK;
   ctx.fillText("HOW TO PLAY", 64, 148);
   ctx.font = "600 17px " + FONT_STACK;
+  const accentColors = [
+    PALETTE.tealGlow, PALETTE.parchment, PALETTE.trapRed,
+    PALETTE.fuseOrange, PALETTE.goodGreen, PALETTE.mutedText
+  ];
   let cursorY = 180;
-  for (const line of HOW_TO_LINES) {
+  HOW_TO_LINES.forEach((line, index) => {
+    const groupLines = wrapTextLines(ctx, line, 682).length;
+    ctx.fillStyle = accentColors[index % accentColors.length];
+    ctx.fillRect(52, cursorY + 1, 7, groupLines * 21 - 2);
+    ctx.fillStyle = PALETTE.boneText;
     cursorY = drawWrappedText(ctx, line, 64, cursorY, 682, 21) + 4;
-  }
+  });
   drawTrapExampleStrip(ctx, 64, Math.min(cursorY + 2, 418));
   drawPanel(ctx, 794, 132, 446, 330, PALETTE.panelBackground, PALETTE.panelBorder);
   drawWardenPortrait(ctx, 882, 224, 146, duel.wardenMood, 0);
