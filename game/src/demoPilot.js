@@ -79,36 +79,37 @@ export function assertStagedState(duel, expected) {
   if (problems.length > 0) throw new Error("staged state mismatch: " + problems.join("; "));
 }
 
-// Cover scene: exchange one complete, YOU 38 vs LEX 21, chain of three.
+// Cover scene: exchange one complete, YOU 39 vs LEX 21, chain of three.
 export function stageCoverScene(seed) {
   const duel = createDuel(seed);
   duel.shotMode = "cover";
   duel.stagedDrawQueue = [];
   duel.stagedSeedQueue = [];
   startDuel(duel, { kind: "minLength", length: 5 }, "EMBER");
-  stageExchange(duel, "RELATIONSHIP", "PLASTIC");
+  stageExchange(duel, "REFRIGERATOR", "REFUGE");
   duel.wardenMood = "calm";
   duel.wardenSpeech = "A fair link. Continue.";
   duel.feedback = "Start with " + duel.requiredLetter + ". Beat the fuse.";
   duel.feedbackKind = "info";
   freezeForScreenshot(duel);
-  assertStagedState(duel, { playerScore: 38, wardenScore: 21, chainLength: 3 });
+  assertStagedState(duel, { playerScore: 39, wardenScore: 21, chainLength: 3 });
   return duel;
 }
 
 // Duel scene word script (search-tuned to YOU 412 vs LEX 388).
 export const DUEL_SCENE_EXCHANGES = [
-  ["RHYTHMIC", "MAGICAL"],
-  ["LIZARD", "DOLPHIN"],
-  ["NIGHTJAR", "RHAPSODY"],
-  ["YOGURT", "TALAQ"]
+  ["RECYCLE", "EARTH"],
+  ["HYPERACTIVE", "ENCHANT"],
+  ["TRIUMPH", "HIPPOCAMPUS"],
+  ["SHAMPOO", "OLYMPIC"],
+  ["COMFORT", "TALAQ"]
 ];
 
 // Duel scene: mid-duel chain, typed QUART, streak x3, fuse at 70 percent.
 export function stageDuelScene(seed) {
   const duel = createDuel(seed);
   duel.shotMode = "duel";
-  duel.stagedDrawQueue = [{ kind: "bannedLetter", letter: "E" }, null];
+  duel.stagedDrawQueue = [{ kind: "bannedLetter", letter: "E" }, null, null];
   duel.stagedSeedQueue = [];
   startDuel(duel, { kind: "minLength", length: 5 }, "EMBER");
   for (const [playerWord, wardenWord] of DUEL_SCENE_EXCHANGES) {
