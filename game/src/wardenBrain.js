@@ -3,26 +3,49 @@
 // late exchanges hunt high-value words and frequent trap endings.
 
 import { TRAP_WORDS, endsInTrapLetter } from "./lexicon.js";
-import { baseWordPoints, isChainbreakAnswer, legalAnswers } from "./chainRules.js";
+import { baseWordPoints, hasDistinctLetters, isChainbreakAnswer, legalAnswers } from "./chainRules.js";
 
 // Taunt and reaction lines in LEX's voice (plain ASCII for the canvas).
+// Moments with several lines rotate through their pool in call order.
 export const WARDEN_LINES = {
-  opening: "The chain is mine to guard.",
-  calm: "A fair link. Continue.",
-  trap: "A trap. Answer THAT.",
-  chainbroken: "Impressive... for a mortal.",
-  wardenChainbreak: "Your trap? Broken.",
-  wardenStuck: "No word... the chain slips.",
-  playerStuck: "The fuse eats the weak.",
-  wardenAhead: "The chain tightens around you.",
-  playerAhead: "You dare pull ahead?",
-  finalWin: "The chain holds. As always.",
-  finalLose: "Broken... by a mortal tongue."
+  opening: ["The chain is mine to guard."],
+  calm: [
+    "A fair link. Continue.",
+    "The chain grows. So does my patience.",
+    "Adequate. Barely a ripple."
+  ],
+  trap: [
+    "A trap. Answer THAT.",
+    "Mind the last letter, mortal."
+  ],
+  chainbroken: [
+    "Impressive... for a mortal.",
+    "That... was not in my ledger."
+  ],
+  wardenChainbreak: [
+    "Your trap? Broken.",
+    "Snapped. As expected."
+  ],
+  wardenStuck: [
+    "No word... the chain slips.",
+    "Impossible. Recount the letters."
+  ],
+  playerStuck: ["The fuse eats the weak."],
+  wardenAhead: ["The chain tightens around you."],
+  playerAhead: ["You dare pull ahead?"],
+  finalWin: ["The chain holds. As always."],
+  finalLose: ["Broken... by a mortal tongue."]
 };
+
+// Rotation counter so repeated moments cycle their pool deterministically.
+let wardenLineRotation = 0;
 
 // Picks a line for a duel moment.
 export function wardenLineFor(moment) {
-  return WARDEN_LINES[moment] || WARDEN_LINES.calm;
+  const pool = WARDEN_LINES[moment] || WARDEN_LINES.calm;
+  const line = pool[wardenLineRotation % pool.length];
+  wardenLineRotation += 1;
+  return line;
 }
 
 // Trap chance by exchange tier.
@@ -46,6 +69,8 @@ export function wardenCandidateScore(word, duel) {
   if (word.length >= window.min && word.length <= window.max) score += 6;
   if (duel.exchange >= 9) score += word.length;
   if (TRAP_WORDS.includes(word)) score += 4;
+  const distinctCardActive = duel.activeCards.some((card) => card.kind === "distinctBonus");
+  if (distinctCardActive && hasDistinctLetters(word)) score += 8;
   return score;
 }
 

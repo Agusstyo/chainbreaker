@@ -21,6 +21,9 @@ export const HINT_COST = 25;
 // Long-word bonus granted while the LONG WORD card is active.
 export const LONG_WORD_BONUS = 15;
 
+// Distinct-letters bonus granted while the DISTINCT LETTERS card is active.
+export const DISTINCT_BONUS = 20;
+
 // Letter value of one uppercase letter, 0 for anything else.
 export function letterValue(letter) {
   return LETTER_VALUES[letter] || 0;
@@ -45,9 +48,14 @@ export function streakMultiplier(streakCount) {
   return 1;
 }
 
-// True when a constraint card is the non-blocking long-word bonus card.
+// True when a constraint card is a non-blocking bonus card.
 export function isBonusCard(card) {
-  return card.kind === "longBonus";
+  return card.kind === "longBonus" || card.kind === "distinctBonus";
+}
+
+// True when a word uses every letter at most once.
+export function hasDistinctLetters(word) {
+  return new Set(word).size === word.length;
 }
 
 // True when a word satisfies one constraint card.
@@ -65,6 +73,8 @@ export function wordSatisfiesCard(word, card) {
       return /(.)\1/.test(word);
     case "longBonus":
       return word.length >= 8;
+    case "distinctBonus":
+      return hasDistinctLetters(word);
     default:
       return true;
   }
@@ -85,6 +95,8 @@ export function cardShortLabel(card) {
       return "DOUBLE";
     case "longBonus":
       return "LONG +15";
+    case "distinctBonus":
+      return "DISTINCT +20";
     default:
       return "RULE";
   }
@@ -105,6 +117,8 @@ export function cardRuleText(card) {
       return "Every word needs a double letter, like LL or EE.";
     case "longBonus":
       return "Words of 8 or more letters earn +15 bonus points.";
+    case "distinctBonus":
+      return "Words with no repeated letter earn +20 bonus points.";
     default:
       return "Follow the card.";
   }
@@ -119,6 +133,7 @@ export function scoreWord(word, options) {
   let bonus = 0;
   for (const card of activeCards) {
     if (card.kind === "longBonus" && word.length >= 8) bonus += LONG_WORD_BONUS;
+    if (card.kind === "distinctBonus" && hasDistinctLetters(word)) bonus += DISTINCT_BONUS;
   }
   const base = baseWordPoints(word) + bonus;
   const chainbreak = options.breaksTrap ? CHAINBREAK_BONUS : 0;

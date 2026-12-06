@@ -3,7 +3,7 @@
 // All text is ASCII; checks, arrows, hearts, and sparks are geometry.
 
 import {
-  cardRuleText, cardShortLabel, isBonusCard, letterValue,
+  cardRuleText, cardShortLabel, hasDistinctLetters, isBonusCard, letterValue,
   previewWordScore, streakMultiplier, wordSatisfiesCard
 } from "./chainRules.js";
 import { fuseBurnFraction, fuseDangerBand, fuseSecondsLeftLabel } from "./pressureFuse.js";
@@ -209,7 +209,10 @@ export function layoutChainTiles(chain, boardX, boardY, boardWidth, compact) {
 export function cardTickState(duel, card) {
   const typed = duel.typedWord || "";
   if (!typed) return "pending";
-  if (isBonusCard(card)) return typed.length >= 8 ? "ok" : "pending";
+  if (isBonusCard(card)) {
+    if (card.kind === "distinctBonus") return hasDistinctLetters(typed) ? "ok" : "broken";
+    return typed.length >= 8 ? "ok" : "pending";
+  }
   if (card.kind === "minLength") return typed.length >= card.length ? "ok" : "pending";
   if (card.kind === "bannedLetter") return typed.includes(card.letter) ? "broken" : "ok";
   if (card.kind === "mustContain") return typed.includes(card.letter) ? "ok" : "pending";

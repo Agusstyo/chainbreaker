@@ -14,7 +14,7 @@ export const CONTAINABLE_LETTERS = ["A", "E", "R", "S", "T", "L", "N", "O", "I",
 // Card kinds in deck order; the seeded shuffle decides draw order.
 export const DECK_KINDS = [
   "minLength", "bannedLetter", "mustContain", "endVowel",
-  "doubleLetter", "longBonus", "minLength", "bannedLetter"
+  "doubleLetter", "longBonus", "distinctBonus", "minLength", "bannedLetter"
 ];
 
 // Builds one card of the given kind, choosing letters with the seeded rng.
@@ -36,6 +36,7 @@ export function makeConstraintCard(kind, rng, activeCards) {
   }
   if (kind === "endVowel") return { kind: "endVowel" };
   if (kind === "doubleLetter") return { kind: "doubleLetter" };
+  if (kind === "distinctBonus") return { kind: "distinctBonus" };
   return { kind: "longBonus" };
 }
 
