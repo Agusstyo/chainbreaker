@@ -8,6 +8,7 @@ import {
 } from "./chainRules.js";
 import { fuseBurnFraction, fuseDangerBand, fuseSecondsLeftLabel } from "./pressureFuse.js";
 import { drawWardenPortrait, moodLabel } from "./wardenPortrait.js";
+import { LEXICON_WORDS } from "./lexicon.js";
 
 export const VIEW_WIDTH = 1280;
 export const VIEW_HEIGHT = 720;
@@ -828,6 +829,7 @@ export function drawCoverScene(ctx, duel) {
   ctx.fillStyle = PALETTE.boneText;
   ctx.font = "800 22px " + CONDENSED_STACK;
   ctx.fillText("HOW TO PLAY", 64, 148);
+  drawTagPill(ctx, 64 + ctx.measureText("HOW TO PLAY").width + 18, 144, LEXICON_WORDS.length.toLocaleString("en-US") + "-WORD LEXICON", 22, 32);
   ctx.font = "600 17px " + FONT_STACK;
   const accentColors = [
     PALETTE.tealGlow, PALETTE.parchment, PALETTE.trapRed,
