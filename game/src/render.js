@@ -808,6 +808,14 @@ export function drawEndScene(ctx, duel) {
   ctx.fillStyle = PALETTE.boneText;
   ctx.fillText(String(duel.playerScore), 470, 180);
   ctx.fillText(String(duel.wardenScore), 810, 180);
+  roundedRect(ctx, 556, 182, 168, 32, 16);
+  ctx.fillStyle = duel.playerWon ? PALETTE.tealGlow : PALETTE.trapRed;
+  ctx.fill();
+  ctx.fillStyle = duel.playerWon ? "#0c2b28" : "#ffffff";
+  ctx.font = "800 19px " + CONDENSED_STACK;
+  ctx.textBaseline = "middle";
+  ctx.fillText("MARGIN " + (duel.margin >= 0 ? "+" : "") + duel.margin, 640, 199);
+  ctx.textBaseline = "top";
   ctx.font = "800 20px " + CONDENSED_STACK;
   ctx.fillStyle = PALETTE.mutedText;
   ctx.fillText("FINAL SCORE", 640, 222);
