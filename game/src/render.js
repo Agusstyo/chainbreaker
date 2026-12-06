@@ -157,7 +157,9 @@ export function getButtonRects(duel) {
   return {
     submit: { x: 892, y: 532, width: 168, height: 62 },
     hint: { x: 1072, y: 532, width: 184, height: 62 },
-    newDuel: { x: 490, y: 548, width: 300, height: 64 },
+    newDuel: duel.phase === "end"
+      ? { x: 886, y: 458, width: 260, height: 52 }
+      : { x: 490, y: 548, width: 300, height: 64 },
     startDuel: { x: 490, y: 548, width: 300, height: 64 }
   };
 }
@@ -174,19 +176,22 @@ export function layoutCardRects(duel) {
 }
 
 // Chain tile layout: flow rows with snake connectors through tile centers.
-export function layoutChainTiles(chain, boardX, boardY, boardWidth) {
+export function layoutChainTiles(chain, boardX, boardY, boardWidth, compact) {
   const tiles = [];
-  const tileHeight = 56;
-  const rowGap = 16;
-  const widths = chain.map((entry) => Math.min(308, Math.max(92, entry.word.length * 21 + 34)));
-  const singleRowWidth = widths.reduce((sum, w) => sum + w, 0) + Math.max(0, widths.length - 1) * 26;
+  const tileHeight = compact ? 34 : 56;
+  const rowGap = compact ? 10 : 16;
+  const tileGap = compact ? 14 : 26;
+  const widthFor = (len) => compact
+    ? Math.min(210, Math.max(62, len * 13 + 22))
+    : Math.min(308, Math.max(92, len * 21 + 34));
+  const widths = chain.map((entry) => widthFor(entry.word.length));
+  const singleRowWidth = widths.reduce((sum, w) => sum + w, 0) + Math.max(0, widths.length - 1) * tileGap;
   let cursorX = singleRowWidth <= boardWidth - 28
     ? boardX + Math.round((boardWidth - singleRowWidth) / 2)
     : boardX + 16;
   let cursorY = boardY + 18;
   for (const entry of chain) {
-    const letterCount = entry.word.length;
-    const tileWidth = Math.min(308, Math.max(92, letterCount * 21 + 34));
+    const tileWidth = widthFor(entry.word.length);
     if (cursorX + tileWidth > boardX + boardWidth - 12 && tiles.length > 0) {
       cursorX = boardX + 16;
       cursorY += tileHeight + rowGap;
@@ -195,7 +200,7 @@ export function layoutChainTiles(chain, boardX, boardY, boardWidth) {
       entry: entry, x: cursorX, y: cursorY, width: tileWidth, height: tileHeight,
       centerX: cursorX + tileWidth / 2, centerY: cursorY + tileHeight / 2
     });
-    cursorX += tileWidth + 26;
+    cursorX += tileWidth + tileGap;
   }
   return tiles;
 }
@@ -301,8 +306,9 @@ export function drawChainTile(ctx, tile, isLast, isSeed) {
   ctx.stroke();
   ctx.restore();
   const word = entry.word;
+  const compactTile = tile.height < 44;
   const innerWidth = tile.width - 18;
-  const letterSize = Math.min(27, Math.floor(innerWidth / word.length) + 6);
+  const letterSize = Math.min(compactTile ? 19 : 27, Math.floor(innerWidth / word.length) + 6);
   const step = innerWidth / word.length;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -310,17 +316,20 @@ export function drawChainTile(ctx, tile, isLast, isSeed) {
     const lx = tile.x + 9 + step * i + step / 2;
     const isEndChip = i === word.length - 1;
     if (isEndChip) {
-      roundedRect(ctx, lx - step / 2 + 2, tile.y + 8, step - 4, tile.height - 16, 6);
+      roundedRect(ctx, lx - step / 2 + 2, tile.y + (compactTile ? 4 : 8), step - 4, tile.height - (compactTile ? 8 : 16), 6);
       ctx.fillStyle = PALETTE.tealGlow;
       ctx.fill();
     }
     ctx.fillStyle = isEndChip ? "#0c2b28" : PALETTE.inkText;
     ctx.font = "800 " + letterSize + "px " + CONDENSED_STACK;
-    ctx.fillText(word[i], lx, tile.y + tile.height / 2 - 4);
-    ctx.fillStyle = isEndChip ? "#0c2b28" : "#7a5c22";
-    ctx.font = "700 11px " + FONT_STACK;
-    ctx.fillText(String(letterValue(word[i])), lx, tile.y + tile.height - 10);
+    ctx.fillText(word[i], lx, tile.y + tile.height / 2 - (compactTile ? 0 : 4));
+    if (!compactTile) {
+      ctx.fillStyle = isEndChip ? "#0c2b28" : "#7a5c22";
+      ctx.font = "700 11px " + FONT_STACK;
+      ctx.fillText(String(letterValue(word[i])), lx, tile.y + tile.height - 10);
+    }
   }
+  if (compactTile) return;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = entry.by === "player" ? "#0f6b62" : entry.by === "warden" ? "#7a2e6d" : "#4a5d52";
@@ -336,14 +345,14 @@ export function drawChainTile(ctx, tile, isLast, isSeed) {
 }
 
 // Chain board: connectors first, then tiles, then floating score pops.
-export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeight, shortTitle) {
+export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeight, shortTitle, compact) {
   drawPanel(ctx, boardX, boardY, boardWidth, boardHeight, "rgba(34,26,66,0.72)", PALETTE.panelBorder);
   ctx.fillStyle = PALETTE.mutedText;
   ctx.font = "800 15px " + FONT_STACK;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillText(shortTitle ? "THE CHAIN" : "THE CHAIN - each word starts with the last letter before it", boardX + 16, boardY + 8);
-  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22, boardWidth);
+  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22, boardWidth, compact);
   ctx.strokeStyle = "rgba(232,200,119,0.65)";
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
@@ -357,7 +366,7 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
     drawChainTile(ctx, tile, index === tiles.length - 1, tile.entry.by === "seed");
   });
   const lastTile = tiles[tiles.length - 1];
-  if (lastTile) {
+  if (lastTile && duel.phase !== "end") {
     ctx.fillStyle = PALETTE.tealGlow;
     ctx.font = "800 30px " + CONDENSED_STACK;
     ctx.textAlign = "left";
@@ -805,7 +814,7 @@ export function drawEndScene(ctx, duel) {
   drawWrappedText(ctx, duel.wardenSpeech, 816, 438, 330, 22);
   const buttons = getButtonRects(duel);
   drawButton(ctx, buttons.newDuel, "NEW DUEL", "R OR CLICK", true);
-  drawChainBoard(ctx, duel, 24, 548, 1232, 150);
+  drawChainBoard(ctx, duel, 24, 540, 1232, 168, true, true);
 }
 
 // Enlarged constraint card overlay.
