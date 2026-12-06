@@ -126,22 +126,24 @@ export function stageDuelScene(seed) {
   return duel;
 }
 
-// Trap scene steps (search-tuned to YOU 655 vs LEX 701, hearts 2 and 2).
+// Trap scene steps (search-tuned to YOU 654 vs LEX 700, hearts 2 and 2).
 // Step kinds: exchange, wardenMove, cards, hint.
 export const TRAP_SCENE_STEPS = [
-  { kind: "exchange", player: "RHYTHM", warden: "MAGICAL" },
-  { kind: "exchange", player: "LIZARD", warden: "DOLPHIN" },
-  { kind: "exchange", player: "NIGHTJAR", warden: "RHAPSODY" },
-  { kind: "exchange", player: "YOGURT", warden: "TALAQ" }
+  { kind: "exchange", player: "RHYTHMIC", warden: "COMPLEX" },
+  { kind: "exchange", player: "XYLOPHONE", warden: "ELEVATOR" },
+  { kind: "exchange", player: "RAZZMATAZZ", warden: "ZOOLOGICALLY" },
+  { kind: "exchange", player: "YOUTH", warden: "HYPERACTIVE" },
+  { kind: "exchange", player: "EXCHANGE", warden: "EXTRAVAGANT" },
+  { kind: "exchange", player: "TOBACCO", warden: "ONYX" }
 ];
 
 // Trap scene: LEX just played ONYX, hint panel open, fuse at 45 percent.
 export function stageTrapScene(seed) {
   const duel = createDuel(seed);
   duel.shotMode = "trap";
-  duel.stagedDrawQueue = [{ kind: "longBonus" }, { kind: "mustContain", letter: "O" }, null];
+  duel.stagedDrawQueue = [null, null, null];
   duel.stagedSeedQueue = ["HARBOR", "LANTERN"];
-  startDuel(duel, { kind: "bannedLetter", letter: "E" }, "EMBER");
+  startDuel(duel, { kind: "longBonus" }, "EMBER");
   for (const step of TRAP_SCENE_STEPS) {
     if (step.kind === "exchange") stageExchange(duel, step.player, step.warden);
     else if (step.kind === "wardenMove") stageWardenMove(duel, step.warden);
@@ -155,17 +157,17 @@ export function stageTrapScene(seed) {
   ]);
   duel.hintsUsed = 1;
   duel.playerScore = Math.max(0, duel.playerScore - 25);
-  duel.hintWord = "XYLOPHONE";
-  duel.hintMessage = "Hint: XYLOPHONE (-25)";
+  duel.hintWord = "XANTHOMA";
+  duel.hintMessage = "Hint: XANTHOMA (-25)";
   duel.typedWord = "";
   stageFuseFraction(duel.fuse, 0.45);
   duel.wardenMood = "smug";
   duel.wardenSpeech = "A trap. Answer THAT.";
-  duel.feedback = "TRAP! ONYX ends in X. Hint bought: XYLOPHONE (-25).";
+  duel.feedback = "TRAP! ONYX ends in X. Hint bought: XANTHOMA (-25).";
   duel.feedbackKind = "trap";
   freezeForScreenshot(duel);
   assertStagedState(duel, {
-    playerScore: 655, wardenScore: 701, playerHearts: 2, wardenHearts: 2, chainLength: 13
+    playerScore: 654, wardenScore: 700, playerHearts: 2, wardenHearts: 2, chainLength: 13
   });
   return duel;
 }
