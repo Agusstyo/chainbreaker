@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAINBREAKER - a word-chain duel against LEX</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0d0a1f;
+    color: #f4ead5;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  header {
+    width: min(1280px, 100vw);
+    padding: 10px 16px 4px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  header h1 {
+    font-size: 20px;
+    letter-spacing: 2px;
+    margin: 0;
+    color: #e8c877;
+  }
+  header p {
+    margin: 0;
+    font-size: 14px;
+    color: #b9aed6;
+  }
+  main {
+    width: min(1280px, 100vw);
+    padding: 6px 0 14px;
+    box-sizing: border-box;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #14102a;
+    border: 2px solid #3d2f6e;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+  footer {
+    width: min(1280px, 100vw);
+    padding: 0 16px 16px;
+    box-sizing: border-box;
+    font-size: 13px;
+    color: #8f83b8;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>CHAINBREAKER</h1>
+  <p>Start each word with the last letter before it. Break LEX's chain.</p>
+</header>
+<main>
+  <canvas id="chainbreaker-canvas" width="1280" height="720" aria-label="CHAINBREAKER word-chain duel game canvas"></canvas>
+  <noscript>
+    <p>CHAINBREAKER needs JavaScript: the duel, the fuse, and LEX all run in your browser.</p>
+  </noscript>
+</main>
+<footer>
+  Type letters and press ENTER to submit. H buys a hint for 25 points. P pauses, M mutes.
+  Answer trap endings (X Z Q J U) with 6 or more letters to CHAINBREAK.
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
