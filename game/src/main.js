@@ -10,7 +10,7 @@ import { demoDirectorFor, demoShouldAnswer, stageShotScene } from "./demoPilot.j
 import { renderDuel, VIEW_HEIGHT, VIEW_WIDTH } from "./render.js";
 import { attachInput } from "./input.js";
 import {
-  ensureAudio, playCardTick, playChainbreakFanfare, playHeartThud,
+  markAudioGesture, playCardTick, playChainbreakFanfare, playHeartThud,
   playRejectBuzz, playSubmitChime, playTrapSting, playVerdictChord, toggleMute
 } from "./audio.js";
 
@@ -76,7 +76,7 @@ export function bootChainbreaker() {
     noteGesture() {
       if (!gestureSeen) {
         gestureSeen = true;
-        ensureAudio();
+        markAudioGesture();
       }
     },
     startDuel() {
@@ -151,6 +151,13 @@ export function bootChainbreaker() {
       if (demoShouldAnswer(duel, demoWaitMs)) {
         demoWaitMs = 0;
         const director = demoDirectorFor(duel);
+        if (director.burnFuse && !duel.demoFuseBurned) {
+          duel.demoFuseBurned = true;
+          handleFuseTimeout(duel);
+          renderDuel(ctx, duel, tickBucket, thinkingDots());
+          if (!boot.shotName) requestAnimationFrame(frame);
+          return;
+        }
         const word = chooseDemoWord(duel, duel.rng, director);
         if (word) {
           duel.typedWord = word;

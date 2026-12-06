@@ -3,6 +3,7 @@
 
 let audioContext = null;
 let muted = false;
+let gestureSeen = false;
 
 // True when sound is muted with the M key.
 export function isMuted() {
@@ -15,8 +16,17 @@ export function toggleMute() {
   return muted;
 }
 
-// Lazily creates the context on a user gesture; safe to call anywhere.
+// Marks a real user gesture; only then may a context be created.
+export function markAudioGesture() {
+  gestureSeen = true;
+  return ensureAudio();
+}
+
+// Lazily creates the context after a user gesture; safe to call anywhere.
+// Before any gesture (demo, headless, screenshots) it stays silent so the
+// browser never logs an autoplay warning.
 export function ensureAudio() {
+  if (!gestureSeen) return null;
   if (audioContext) return audioContext;
   try {
     const Ctor = window.AudioContext || window.webkitAudioContext;

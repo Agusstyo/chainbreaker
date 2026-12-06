@@ -16,7 +16,8 @@ export function demoDirectorFor(duel) {
   return {
     playTrapEnding: duel.exchange === 4,
     forceTrap: duel.exchange === 5 || duel.exchange === 8,
-    forceChainbreak: true
+    forceChainbreak: true,
+    burnFuse: duel.exchange === 7
   };
 }
 
