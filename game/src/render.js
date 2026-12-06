@@ -168,7 +168,7 @@ export function layoutCardRects(duel) {
   const cardWidth = 288;
   const gap = 14;
   duel.activeCards.forEach((card, index) => {
-    rects.push({ x: 24 + index * (cardWidth + gap), y: 126, width: cardWidth, height: 84, card: card, index: index });
+    rects.push({ x: 24 + index * (cardWidth + gap), y: 126, width: cardWidth, height: 96, card: card, index: index });
   });
   return rects;
 }
@@ -176,10 +176,14 @@ export function layoutCardRects(duel) {
 // Chain tile layout: flow rows with snake connectors through tile centers.
 export function layoutChainTiles(chain, boardX, boardY, boardWidth) {
   const tiles = [];
-  let cursorX = boardX + 16;
-  let cursorY = boardY + 18;
   const tileHeight = 56;
   const rowGap = 16;
+  const widths = chain.map((entry) => Math.min(308, Math.max(92, entry.word.length * 21 + 34)));
+  const singleRowWidth = widths.reduce((sum, w) => sum + w, 0) + Math.max(0, widths.length - 1) * 26;
+  let cursorX = singleRowWidth <= boardWidth - 28
+    ? boardX + Math.round((boardWidth - singleRowWidth) / 2)
+    : boardX + 16;
+  let cursorY = boardY + 18;
   for (const entry of chain) {
     const letterCount = entry.word.length;
     const tileWidth = Math.min(308, Math.max(92, letterCount * 21 + 34));
@@ -332,13 +336,13 @@ export function drawChainTile(ctx, tile, isLast, isSeed) {
 }
 
 // Chain board: connectors first, then tiles, then floating score pops.
-export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeight) {
+export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeight, shortTitle) {
   drawPanel(ctx, boardX, boardY, boardWidth, boardHeight, "rgba(34,26,66,0.72)", PALETTE.panelBorder);
   ctx.fillStyle = PALETTE.mutedText;
   ctx.font = "800 15px " + FONT_STACK;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText("THE CHAIN - each word starts with the last letter before it", boardX + 16, boardY + 8);
+  ctx.fillText(shortTitle ? "THE CHAIN" : "THE CHAIN - each word starts with the last letter before it", boardX + 16, boardY + 8);
   const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22, boardWidth);
   ctx.strokeStyle = "rgba(232,200,119,0.65)";
   ctx.lineWidth = 4;
@@ -606,7 +610,7 @@ export function drawBoardScene(ctx, duel, tickBucket, thinkingDots) {
     ctx.textAlign = "left";
     ctx.fillText("No constraint cards yet.", 40, 158);
   }
-  drawChainBoard(ctx, duel, 24, 222, 1232, 258);
+  drawChainBoard(ctx, duel, 24, 230, 1232, 250, true);
   drawBanners(ctx, duel);
   drawPressureFuse(ctx, duel, 24, 492, 852, tickBucket);
   drawTypedInput(ctx, duel, 24, 532, 852);
@@ -645,7 +649,7 @@ export function drawCoverScene(ctx, duel) {
   ctx.fillStyle = PALETTE.tealGlow;
   ctx.font = "700 20px " + FONT_STACK;
   ctx.fillText("A WORD-CHAIN DUEL AGAINST LEX, THE CHAIN WARDEN", 640, 96);
-  drawPanel(ctx, 40, 132, 730, 308, PALETTE.panelBackground, PALETTE.tealGlow);
+  drawPanel(ctx, 40, 132, 730, 324, PALETTE.panelBackground, PALETTE.tealGlow);
   ctx.textAlign = "left";
   ctx.fillStyle = PALETTE.boneText;
   ctx.font = "800 22px " + CONDENSED_STACK;
@@ -655,25 +659,26 @@ export function drawCoverScene(ctx, duel) {
   for (const line of HOW_TO_LINES) {
     cursorY = drawWrappedText(ctx, line, 64, cursorY, 682, 21) + 7;
   }
-  drawPanel(ctx, 794, 132, 446, 308, PALETTE.panelBackground, PALETTE.panelBorder);
-  drawWardenPortrait(ctx, 906, 232, 170, duel.wardenMood, 0);
+  drawPanel(ctx, 794, 132, 446, 324, PALETTE.panelBackground, PALETTE.panelBorder);
+  drawWardenPortrait(ctx, 882, 224, 146, duel.wardenMood, 0);
   ctx.textAlign = "left";
   ctx.fillStyle = PALETTE.tealGlow;
   ctx.font = "800 18px " + FONT_STACK;
-  ctx.fillText(moodLabel(duel.wardenMood), 1006, 160);
+  ctx.fillText(moodLabel(duel.wardenMood), 978, 152);
   ctx.fillStyle = PALETTE.boneText;
   ctx.font = "600 17px " + FONT_STACK;
-  drawWrappedText(ctx, duel.wardenSpeech, 1006, 186, 218, 22);
+  drawWrappedText(ctx, duel.wardenSpeech, 978, 178, 240, 22);
+  drawHeartsRow(ctx, 820, 296, duel.playerHearts, "YOU");
+  drawHeartsRow(ctx, 820, 330, duel.wardenHearts, "LEX");
   ctx.font = "800 34px " + CONDENSED_STACK;
   ctx.fillStyle = PALETTE.boneText;
-  ctx.fillText("YOU " + duel.playerScore, 1006, 300);
-  ctx.fillText("LEX " + duel.wardenScore, 1006, 342);
-  drawHeartsRow(ctx, 820, 408, duel.playerHearts, "YOU");
+  ctx.fillText("YOU " + duel.playerScore, 1082, 292);
+  ctx.fillText("LEX " + duel.wardenScore, 1082, 326);
   const coverCards = layoutCardRects(duel);
   if (coverCards.length > 0) {
-    drawConstraintCard(ctx, { x: 820, y: 330, width: 394, height: 84, card: duel.activeCards[0], index: 0 }, duel);
+    drawConstraintCard(ctx, { x: 820, y: 364, width: 394, height: 84, card: duel.activeCards[0], index: 0 }, duel);
   }
-  drawChainBoard(ctx, duel, 24, 456, 1232, 168);
+  drawChainBoard(ctx, duel, 24, 468, 1232, 156);
   ctx.fillStyle = PALETTE.mutedText;
   ctx.font = "600 15px " + FONT_STACK;
   ctx.textAlign = "center";

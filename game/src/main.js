@@ -49,6 +49,7 @@ export function buildInitialDuel(boot) {
 // Boots the game and starts the frame loop.
 export function bootChainbreaker() {
   const boot = readBootParams();
+  if (boot.shotName) document.body.classList.add("shot-mode");
   const canvas = document.getElementById("chainbreaker-canvas");
   const ctx = setupCanvas(canvas);
   let duel = buildInitialDuel(boot);
