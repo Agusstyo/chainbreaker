@@ -137,7 +137,8 @@ export const TRAP_SCENE_STEPS = [
   { kind: "exchange", player: "TOBACCO", warden: "ONYX" }
 ];
 
-// Trap scene: LEX just played ONYX, hint panel open, fuse at 45 percent.
+// Trap scene: LEX just played ONYX, hint panel open, fuse at 3s of 8s
+// (62.5 percent burned) so pressure escalates past the duel scene's 5s.
 export function stageTrapScene(seed) {
   const duel = createDuel(seed);
   duel.shotMode = "trap";
@@ -160,7 +161,7 @@ export function stageTrapScene(seed) {
   duel.hintWord = "XANTHOMA";
   duel.hintMessage = "Hint: XANTHOMA (-25)";
   duel.typedWord = "XANTH";
-  stageFuseFraction(duel.fuse, 0.45);
+  stageFuseFraction(duel.fuse, 0.625);
   duel.wardenMood = "smug";
   duel.wardenSpeech = "A trap. Answer THAT.";
   duel.feedback = "TRAP! ONYX ends in X. Hint bought: XANTHOMA (-25).";
