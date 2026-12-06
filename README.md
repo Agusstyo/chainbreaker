@@ -8,14 +8,14 @@ CHAINBREAKER is a word-chain duel against LEX, the Chain Warden: you trade words
 
 ## How to play
 
-- **Chain rule:** every word starts with the last letter of the previous word (the glowing teal chip shows it). No repeats. Words validate against the built-in lexicon of roughly 3,000 common English words, with specific feedback such as `MUST START WITH X`, `NOT IN LEXICON`, `BREAKS: NO E`, and `ALREADY USED`.
+- **Chain rule:** every word starts with the last letter of the previous word (the glowing teal chip shows it). No repeats. Words validate against the built-in lexicon of roughly 4,400 common English words, with specific feedback such as `MUST START WITH X`, `NOT IN LEXICON`, `BREAKS: NO E`, and `ALREADY USED`.
 - **Scoring:** letter values (common letters 1, J/Q/X/Z 8-10) plus +2 per letter beyond 4, times your streak multiplier (x1, x2, x3 for consecutive answers without losing a heart). A live preview shows the projected score as you type.
 - **Win and lose:** after 12 exchanges the higher score wins; reducing the Warden to 0 hearts wins immediately, and losing all 3 of your hearts ends the duel. The end screen grades S/A/B/C/D from margin, chainbreaks, and best streak.
 - **Hints:** press H or click HINT to reveal one valid word for 25 points (max 3 hints). Click the hint panel to fill the word.
 
 ## The twist
 
-1. **Constraint stack:** every 2 exchanges a rule card joins the board (max 3 active; a fourth draw expires the oldest) — MIN LENGTH, BANNED LETTER, MUST CONTAIN, END IN A VOWEL, DOUBLE LETTER, and a LONG WORD +15 bonus. Both duelists obey every card, and ticks light live as your typed word satisfies each rule.
+1. **Constraint stack:** every 2 exchanges a rule card joins the board (max 3 active; a fourth draw expires the oldest) — MIN LENGTH, BANNED LETTER, MUST CONTAIN, END IN A VOWEL, DOUBLE LETTER, a LONG WORD +15 bonus, and a DISTINCT LETTERS +20 bonus for words with no repeated letter. Both duelists obey every card, and ticks light live as your typed word satisfies each rule.
 2. **Traps and chainbreaks:** hard endings X, Z, Q, J, U spring traps. Answer a trap with a valid word of 6+ letters for a CHAINBREAK: +50 points and the trapper loses a heart. Fail to answer and the chain restarts from a fresh seed word.
 3. **Pressure fuse:** a fuse burns while you think (14 seconds early, 8 seconds late). Submit before it burns out or lose a heart and the turn passes.
 
