@@ -170,7 +170,7 @@ export function layoutCardRects(duel) {
   const cardWidth = 288;
   const gap = 14;
   duel.activeCards.forEach((card, index) => {
-    rects.push({ x: 24 + index * (cardWidth + gap), y: 150, width: cardWidth, height: 96, card: card, index: index });
+    rects.push({ x: 24 + index * (cardWidth + gap), y: 154, width: cardWidth, height: 90, card: card, index: index });
   });
   return rects;
 }
@@ -179,7 +179,7 @@ export function layoutCardRects(duel) {
 export function layoutChainTiles(chain, boardX, boardY, boardWidth, compact) {
   const tiles = [];
   const tileHeight = compact ? 32 : 50;
-  const rowGap = compact ? 16 : 20;
+  const rowGap = 14;
   const tileGap = compact ? 14 : 28;
   const widthFor = (len) => compact
     ? Math.min(210, Math.max(62, len * 13 + 22))
@@ -189,7 +189,7 @@ export function layoutChainTiles(chain, boardX, boardY, boardWidth, compact) {
   let cursorX = singleRowWidth <= boardWidth - 28
     ? boardX + Math.round((boardWidth - singleRowWidth) / 2)
     : boardX + 16;
-  let cursorY = boardY + (compact ? 12 : 18);
+  let cursorY = boardY + (compact ? 12 : 14);
   for (const entry of chain) {
     const tileWidth = widthFor(entry.word.length);
     if (cursorX + tileWidth > boardX + boardWidth - 12 && tiles.length > 0) {
@@ -358,7 +358,7 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
   const bannerPrevious = duel.chain[duel.chain.length - 1];
   const bannerActive = !compact && duel.phase === "playerTurn" && bannerPrevious &&
     ((bannerPrevious.by === "warden" && bannerPrevious.isTrapEnding) || streakMultiplier(Math.max(1, duel.playerStreak)) >= 3);
-  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22 + (bannerActive ? 18 : 0), boardWidth, compact);
+  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22 + (bannerActive ? 12 : 0), boardWidth, compact);
   ctx.strokeStyle = "rgba(232,200,119,0.65)";
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
@@ -533,7 +533,7 @@ export function drawBanners(ctx, duel) {
   const previous = duel.chain[duel.chain.length - 1];
   const trapActive = duel.phase === "playerTurn" && previous && previous.by === "warden" && previous.isTrapEnding;
   if (trapActive) {
-    roundedRect(ctx, 330, 256, 620, 40, 10);
+    roundedRect(ctx, 330, 258, 620, 40, 10);
     ctx.fillStyle = "rgba(179,39,30,0.92)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
@@ -543,9 +543,9 @@ export function drawBanners(ctx, duel) {
     ctx.font = "800 23px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 277);
+    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 279);
   } else if (multiplier >= 3 && duel.phase === "playerTurn") {
-    roundedRect(ctx, 470, 256, 340, 40, 10);
+    roundedRect(ctx, 470, 258, 340, 40, 10);
     ctx.fillStyle = "rgba(255,140,66,0.94)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
@@ -555,7 +555,7 @@ export function drawBanners(ctx, duel) {
     ctx.font = "800 30px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("STREAK x3", 640, 277);
+    ctx.fillText("STREAK x3", 640, 279);
   }
   if (duel.flashMs > 0) {
     ctx.save();
@@ -634,7 +634,8 @@ export function drawRaceBar(ctx, duel) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x + width / 2 - 2, y - 4, 4, height + 8);
+  ctx.fillRect(x + width / 2 - 2, y - 10, 4, 5);
+  ctx.fillRect(x + width / 2 - 2, y + height + 5, 4, 5);
   ctx.textBaseline = "middle";
   ctx.font = "800 15px " + FONT_STACK;
   ctx.fillStyle = "#0c2b28";
@@ -709,13 +710,13 @@ export function drawBoardScene(ctx, duel, tickBucket, thinkingDots) {
   const cardRects = layoutCardRects(duel);
   cardRects.forEach((rect) => drawConstraintCard(ctx, rect, duel));
   if (cardRects.length === 0) {
-    drawPanel(ctx, 24, 150, 288, 84, PALETTE.panelBackground, PALETTE.panelBorder);
+    drawPanel(ctx, 24, 154, 288, 84, PALETTE.panelBackground, PALETTE.panelBorder);
     ctx.fillStyle = PALETTE.mutedText;
     ctx.font = "700 17px " + FONT_STACK;
     ctx.textAlign = "left";
-    ctx.fillText("No constraint cards yet.", 40, 182);
+    ctx.fillText("No constraint cards yet.", 40, 186);
   }
-  drawChainBoard(ctx, duel, 24, 254, 1232, 226, true);
+  drawChainBoard(ctx, duel, 24, 252, 1232, 228, true);
   drawBanners(ctx, duel);
   drawPressureFuse(ctx, duel, 24, 492, 852, tickBucket);
   drawTypedInput(ctx, duel, 24, 532, 852);
@@ -817,7 +818,7 @@ export function drawCoverScene(ctx, duel) {
   ctx.fillText("LEX " + duel.wardenScore, 1082, 326);
   const coverCards = layoutCardRects(duel);
   if (coverCards.length > 0) {
-    drawConstraintCard(ctx, { x: 820, y: 364, width: 394, height: 84, card: duel.activeCards[0], index: 0 }, duel);
+    drawConstraintCard(ctx, { x: 820, y: 364, width: 394, height: 92, card: duel.activeCards[0], index: 0 }, duel);
   }
   drawChainBoard(ctx, duel, 24, 468, 1232, 156);
   ctx.fillStyle = PALETTE.mutedText;
