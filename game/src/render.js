@@ -388,6 +388,9 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillText(shortTitle ? "THE CHAIN" : "THE CHAIN - each word starts with the last letter before it", boardX + 16, boardY + 8);
+  if (shortTitle && !compact) {
+    drawTagPill(ctx, boardX + 16 + ctx.measureText("THE CHAIN").width + 28, boardY + 5, "CHAIN x" + duel.chain.length, 22, 32);
+  }
   const bannerPrevious = duel.chain[duel.chain.length - 1];
   const bannerActive = !compact && duel.phase === "playerTurn" && bannerPrevious &&
     ((bannerPrevious.by === "warden" && bannerPrevious.isTrapEnding) || streakMultiplier(Math.max(1, duel.playerStreak)) >= 3);
