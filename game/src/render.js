@@ -178,18 +178,18 @@ export function layoutCardRects(duel) {
 // Chain tile layout: flow rows with snake connectors through tile centers.
 export function layoutChainTiles(chain, boardX, boardY, boardWidth, compact) {
   const tiles = [];
-  const tileHeight = compact ? 34 : 56;
-  const rowGap = compact ? 10 : 16;
-  const tileGap = compact ? 14 : 26;
+  const tileHeight = compact ? 32 : 50;
+  const rowGap = compact ? 16 : 20;
+  const tileGap = compact ? 14 : 28;
   const widthFor = (len) => compact
     ? Math.min(210, Math.max(62, len * 13 + 22))
-    : Math.min(308, Math.max(92, len * 21 + 34));
+    : Math.min(300, Math.max(90, len * 20 + 32));
   const widths = chain.map((entry) => widthFor(entry.word.length));
   const singleRowWidth = widths.reduce((sum, w) => sum + w, 0) + Math.max(0, widths.length - 1) * tileGap;
   let cursorX = singleRowWidth <= boardWidth - 28
     ? boardX + Math.round((boardWidth - singleRowWidth) / 2)
     : boardX + 16;
-  let cursorY = boardY + 18;
+  let cursorY = boardY + (compact ? 12 : 18);
   for (const entry of chain) {
     const tileWidth = widthFor(entry.word.length);
     if (cursorX + tileWidth > boardX + boardWidth - 12 && tiles.length > 0) {
@@ -355,16 +355,30 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillText(shortTitle ? "THE CHAIN" : "THE CHAIN - each word starts with the last letter before it", boardX + 16, boardY + 8);
-  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22, boardWidth, compact);
+  const bannerPrevious = duel.chain[duel.chain.length - 1];
+  const bannerActive = !compact && duel.phase === "playerTurn" && bannerPrevious &&
+    ((bannerPrevious.by === "warden" && bannerPrevious.isTrapEnding) || streakMultiplier(Math.max(1, duel.playerStreak)) >= 3);
+  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22 + (bannerActive ? 18 : 0), boardWidth, compact);
   ctx.strokeStyle = "rgba(232,200,119,0.65)";
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
-  ctx.beginPath();
-  tiles.forEach((tile, index) => {
-    if (index === 0) ctx.moveTo(tile.centerX, tile.centerY);
-    else ctx.lineTo(tile.centerX, tile.centerY);
-  });
-  ctx.stroke();
+  ctx.lineJoin = "round";
+  for (let index = 1; index < tiles.length; index++) {
+    const prev = tiles[index - 1];
+    const tile = tiles[index];
+    ctx.beginPath();
+    if (tile.y === prev.y) {
+      ctx.moveTo(prev.x + prev.width, prev.centerY);
+      ctx.lineTo(tile.x, tile.centerY);
+    } else {
+      const midY = Math.round((prev.y + prev.height + tile.y) / 2);
+      ctx.moveTo(prev.centerX, prev.y + prev.height);
+      ctx.lineTo(prev.centerX, midY);
+      ctx.lineTo(tile.centerX, midY);
+      ctx.lineTo(tile.centerX, tile.y);
+    }
+    ctx.stroke();
+  }
   tiles.forEach((tile, index) => {
     drawChainTile(ctx, tile, index === tiles.length - 1, tile.entry.by === "seed");
   });
@@ -442,13 +456,13 @@ export function drawTypedInput(ctx, duel, x, y, width) {
   ctx.font = "800 14px " + FONT_STACK;
   ctx.fillText("YOUR WORD - STARTS WITH " + duel.requiredLetter, x + 14, y + 7);
   const typed = duel.typedWord || "";
-  const boxSize = 40;
+  const boxSize = 44;
   const startX = x + 14;
   const boxY = y + 26;
   const maxBoxes = Math.min(14, Math.floor((width - 240) / (boxSize + 5)));
   for (let i = 0; i < maxBoxes; i++) {
     const bx = startX + i * (boxSize + 5);
-    roundedRect(ctx, bx, boxY, boxSize, 38, 7);
+    roundedRect(ctx, bx, boxY, boxSize, 40, 7);
     ctx.fillStyle = i < typed.length ? PALETTE.parchment : "#2c214f";
     ctx.fill();
     ctx.strokeStyle = i === typed.length && duel.phase === "playerTurn" ? PALETTE.tealGlow : PALETTE.panelBorder;
@@ -456,13 +470,13 @@ export function drawTypedInput(ctx, duel, x, y, width) {
     ctx.stroke();
     if (i < typed.length) {
       ctx.fillStyle = PALETTE.inkText;
-      ctx.font = "800 26px " + CONDENSED_STACK;
+      ctx.font = "800 28px " + CONDENSED_STACK;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(typed[i], bx + boxSize / 2, boxY + 17);
+      ctx.fillText(typed[i], bx + boxSize / 2, boxY + 18);
       ctx.font = "700 11px " + FONT_STACK;
       ctx.fillStyle = "#7a5c22";
-      ctx.fillText(String(letterValue(typed[i])), bx + boxSize / 2, boxY + 32);
+      ctx.fillText(String(letterValue(typed[i])), bx + boxSize / 2, boxY + 34);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
     }
@@ -519,19 +533,19 @@ export function drawBanners(ctx, duel) {
   const previous = duel.chain[duel.chain.length - 1];
   const trapActive = duel.phase === "playerTurn" && previous && previous.by === "warden" && previous.isTrapEnding;
   if (trapActive) {
-    roundedRect(ctx, 340, 224, 600, 46, 10);
+    roundedRect(ctx, 330, 232, 620, 40, 10);
     ctx.fillStyle = "rgba(179,39,30,0.92)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 27px " + CONDENSED_STACK;
+    ctx.font = "800 23px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 248);
+    ctx.fillText("TRAP! ENDS IN " + duel.requiredLetter + " - ANSWER 6+ TO CHAINBREAK", 640, 253);
   } else if (multiplier >= 3 && duel.phase === "playerTurn") {
-    roundedRect(ctx, 470, 224, 340, 46, 10);
+    roundedRect(ctx, 470, 232, 340, 40, 10);
     ctx.fillStyle = "rgba(255,140,66,0.94)";
     ctx.fill();
     ctx.strokeStyle = "#ffd166";
@@ -541,7 +555,7 @@ export function drawBanners(ctx, duel) {
     ctx.font = "800 30px " + CONDENSED_STACK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("STREAK x3", 640, 248);
+    ctx.fillText("STREAK x3", 640, 253);
   }
   if (duel.flashMs > 0) {
     ctx.save();
