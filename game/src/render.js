@@ -73,6 +73,31 @@ export function drawPanel(ctx, x, y, width, height, fill, border) {
   ctx.stroke();
 }
 
+// Width of a teal tag pill for text at fontSize.
+export function tagPillWidth(ctx, text, fontSize) {
+  ctx.save();
+  ctx.font = "800 " + fontSize + "px " + CONDENSED_STACK;
+  const width = Math.ceil(ctx.measureText(text).width) + 26;
+  ctx.restore();
+  return width;
+}
+
+// Teal tag pill with dark centered text.
+export function drawTagPill(ctx, leftX, topY, text, fontSize, pillHeight) {
+  const pillWidth = tagPillWidth(ctx, text, fontSize);
+  ctx.save();
+  roundedRect(ctx, leftX, topY, pillWidth, pillHeight, pillHeight / 2);
+  ctx.fillStyle = PALETTE.tealGlow;
+  ctx.fill();
+  ctx.fillStyle = "#0c2b28";
+  ctx.font = "800 " + fontSize + "px " + CONDENSED_STACK;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, leftX + pillWidth / 2, topY + pillHeight / 2 + 1);
+  ctx.restore();
+  return pillWidth;
+}
+
 // Wraps text into lines that fit maxWidth at the current font.
 export function wrapTextLines(ctx, text, maxWidth) {
   const words = String(text).split(/\s+/).filter(Boolean);
@@ -294,7 +319,7 @@ export function drawScorePanel(ctx, x, y, width, name, score, hearts, streak, is
 }
 
 // One parchment chain tile with a glowing teal end-letter chip.
-export function drawChainTile(ctx, tile, isLast, isSeed) {
+export function drawChainTile(ctx, tile, isLast, isSeed, isFirstRow) {
   const entry = tile.entry;
   ctx.save();
   if (isLast) {
@@ -333,12 +358,19 @@ export function drawChainTile(ctx, tile, isLast, isSeed) {
     }
   }
   if (compactTile) return;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillStyle = entry.by === "player" ? "#0f6b62" : entry.by === "warden" ? "#7a2e6d" : "#4a5d52";
-  ctx.font = "800 12px " + FONT_STACK;
-  const ownerLabel = entry.by === "player" ? "YOU +" + entry.points : entry.by === "warden" ? "LEX +" + entry.points : "SEED";
-  ctx.fillText(ownerLabel, tile.x + 8, tile.y - 1);
+  if (entry.by === "seed") {
+    const seedFont = isFirstRow ? 18 : 12;
+    const seedPillHeight = isFirstRow ? 24 : 16;
+    const seedPillWidth = tagPillWidth(ctx, "SEED", seedFont);
+    drawTagPill(ctx, tile.centerX - seedPillWidth / 2, tile.y - seedPillHeight - 2, "SEED", seedFont, seedPillHeight);
+  } else {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = entry.by === "player" ? "#0f6b62" : "#7a2e6d";
+    ctx.font = "800 12px " + FONT_STACK;
+    const ownerLabel = entry.by === "player" ? "YOU +" + entry.points : "LEX +" + entry.points;
+    ctx.fillText(ownerLabel, tile.x + 8, tile.y - 1);
+  }
   if (entry.isTrapEnding) {
     ctx.fillStyle = PALETTE.trapRed;
     ctx.font = "800 12px " + FONT_STACK;
@@ -358,7 +390,7 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
   const bannerPrevious = duel.chain[duel.chain.length - 1];
   const bannerActive = !compact && duel.phase === "playerTurn" && bannerPrevious &&
     ((bannerPrevious.by === "warden" && bannerPrevious.isTrapEnding) || streakMultiplier(Math.max(1, duel.playerStreak)) >= 3);
-  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22 + (bannerActive ? 12 : 0), boardWidth, compact);
+  const tiles = layoutChainTiles(duel.chain, boardX, boardY + 22 + (bannerActive ? 12 : (compact ? 0 : 12)), boardWidth, compact);
   ctx.strokeStyle = "rgba(232,200,119,0.65)";
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
@@ -380,7 +412,7 @@ export function drawChainBoard(ctx, duel, boardX, boardY, boardWidth, boardHeigh
     ctx.stroke();
   }
   tiles.forEach((tile, index) => {
-    drawChainTile(ctx, tile, index === tiles.length - 1, tile.entry.by === "seed");
+    drawChainTile(ctx, tile, index === tiles.length - 1, tile.entry.by === "seed", tiles.length > 0 && tile.y === tiles[0].y);
   });
   const lastTile = tiles[tiles.length - 1];
   if (lastTile && duel.phase !== "end") {
