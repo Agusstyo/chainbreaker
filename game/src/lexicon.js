@@ -46,6 +46,18 @@ LEXICON_PARTS.push(
   "suq hajj raj guru menu tofu haiku bayou impromptu adieu emu gnu onyx quartz jazz jinx vortex phoenix duplex sphinx waltz blitz fjord climax thorax annex convex matrix appendix larynx quiz fizz buzz jazz onyx quartz jinx vortex phoenix duplex sphinx waltz blitz climax thorax annex convex matrix appendix larynx quiz fizz buzz"
 );
 
+LEXICON_PARTS.push(
+  "refrigeration refrigerate refrigerator neglect neglects neglected reflexive reflexes rejuvenate rejuvenates rejuvenated rejuvenating rejuvenation rhythm rhythmic rhythms rhapsody rhapsodic rheumatic rheumatism rhizome rhizomes nephrite nephew nephews nexus nexuses nightjar nightjars nightingale"
+);
+
+LEXICON_PARTS.push(
+  "alphabetical anniversary architectural astronomical authoritative automatically availability bibliography biodegradable biotechnology brainstorming breakthrough breathtaking bureaucracy businessman chronological circumference civilization commemorate communication comprehensive concentration congratulate consciousness consideration contemporary controversial counterfeit craftsmanship demonstration denomination departmental determination developmental dictionary disadvantage disappearance documentation embarrassment encyclopedia entertainment environmental establishment exaggeration examination exceptional extraordinary extravagant familiarity fascinating fingerprint fluorescent forgetfulness foundational fragmentation fundamental grandfather grandmother gravitational headquarters heartbreaking heterogeneous hippocampus hyperactive hypothetical inappropriate independence indispensable instantaneous institutional intellectual international investigation juxtaposition justification kaleidoscope kindergarten knowledgeable laboratories lexicography longitudinal magnification manifestation manufacturing mathematical mechanization mediterranean metamorphosis metropolitan miscellaneous neighborhood nevertheless notification nourishment observational occupational overwhelming oxygenation parallelogram parliamentary participation particularly phenomenally photographer piezoelectric predominantly pronunciation psychological quadrilateral qualification quantitative refrigeration rehabilitation reinforcement relationship revolutionary rhythmically schizophrenia sophisticated spectacular supplementary technological thermodynamic troubleshooting uncomfortable unfortunately urbanization vulnerability vegetarianism visualization vocabulary volcanology waterproofing weatherproof wholesomeness winterization youthfulness zoologically quorum xanadu xanthic xanthoma xylitol jaguar jovial"
+);
+
+LEXICON_PARTS.push(
+  "razzmatazz pizzazz anthrax borax frizz whizz zoology mosquito flamingo gondola glossary handbook notebook textbook workbook outlook mango tango cargo bamboo voodoo domino utopia product conduct construct obstruct instruct destruct"
+);
+
 // The full word list, deduplicated and uppercased for chain play.
 export const LEXICON_WORDS = [...new Set(LEXICON_PARTS.join(" ").split(/\s+/).filter(Boolean).map((word) => word.toUpperCase()))];
 

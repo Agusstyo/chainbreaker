@@ -85,7 +85,7 @@ export function stageCoverScene(seed) {
   duel.stagedDrawQueue = [];
   duel.stagedSeedQueue = [];
   startDuel(duel, { kind: "minLength", length: 5 }, "EMBER");
-  stageExchange(duel, "REJUVENATION", "NEPHRITE");
+  stageExchange(duel, "RELATIONSHIP", "PLASTIC");
   duel.wardenMood = "calm";
   duel.wardenSpeech = "A fair link. Continue.";
   duel.feedback = "Start with " + duel.requiredLetter + ". Beat the fuse.";

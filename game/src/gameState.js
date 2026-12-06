@@ -128,6 +128,30 @@ export function pushScorePop(duel, text, byPlayer) {
   if (duel.scorePops.length > 4) duel.scorePops.shift();
 }
 
+// Chainbreak heart loss: hearts and streak reset, chain continues.
+// Returns true when the duel ends from this loss.
+export function applyChainbreakHeartLoss(duel, loser) {
+  if (loser === "player") {
+    duel.playerHearts -= 1;
+    duel.playerStreak = 0;
+    logMarker("player-heart");
+    duel.wardenMood = "smug";
+    duel.wardenSpeech = wardenLineFor("wardenChainbreak");
+  } else {
+    duel.wardenHearts -= 1;
+    duel.wardenStreak = 0;
+    logMarker("warden-heart");
+    duel.wardenMood = "stunned";
+    duel.wardenSpeech = wardenLineFor("chainbroken");
+  }
+  duel.shakeMs = 420;
+  if (duel.playerHearts <= 0 || duel.wardenHearts <= 0) {
+    finishDuel(duel, duel.wardenHearts <= 0 ? "wardenHearts" : "playerHearts");
+    return true;
+  }
+  return false;
+}
+
 // Applies heart loss, streak reset, and chain restart for one duelist.
 // Returns true when the duel ends from this loss.
 export function applyHeartLoss(duel, loser, reason) {
@@ -204,7 +228,7 @@ export function playWord(duel, word, byPlayer) {
     if (byPlayer) duel.playerChainbreaks += 1;
     else duel.wardenChainbreaks += 1;
     const loser = byPlayer ? "warden" : "player";
-    const ended = applyHeartLoss(duel, loser, "chainbreak");
+    const ended = applyChainbreakHeartLoss(duel, loser);
     return { ended: ended, scored: scored, breaksTrap: true };
   }
   return { ended: false, scored: scored, breaksTrap: false };
@@ -225,17 +249,12 @@ export function submitPlayerWord(duel, rawWord) {
   duel.hintMessage = "";
   if (result.ended) return { ok: true, ended: true, scored: result.scored };
   if (result.breaksTrap) {
-    duel.feedback = "CHAINBREAK! +" + CHAINBREAK_BONUS + " and the Warden reels.";
     duel.feedbackKind = "chainbreak";
-    // Chain restart after Warden heart loss: player keeps the turn advantage.
-    duel.phase = "playerTurn";
-    duel.exchange += 1;
-    afterExchangeBookkeeping(duel, false);
-    if (duel.phase !== "end") {
-      duel.fuse = createFuse(duel.exchange);
-      duel.feedback = "CHAINBREAK! New seed " + duel.lastSeedWord + " - start with " + duel.requiredLetter + ".";
-    }
-    return { ok: true, ended: duel.phase === "end", scored: result.scored };
+    // Chain continues from the chainbreak word: LEX answers it next.
+    duel.phase = "wardenThinking";
+    duel.thinkingMs = duel.demoMode ? 260 : 950;
+    duel.feedback = "CHAINBREAK! +" + CHAINBREAK_BONUS + " and the Warden reels. LEX must start with " + duel.requiredLetter + ".";
+    return { ok: true, ended: false, scored: result.scored };
   }
   duel.feedback = verdict.word + " lands for +" + result.scored.total + ". LEX thinks...";
   duel.feedbackKind = "good";
@@ -254,7 +273,7 @@ export function playWardenTurn(duel, director) {
     duel.stagedWardenWord = "";
     const legal = legalAnswers(duel);
     word = legal.includes(staged) ? staged : null;
-    if (!word) throw new Error("staged warden word is not legal: " + staged);
+    if (!word) return { ended: false, word: "", stagedRejected: staged };
   } else {
     word = chooseWardenWord(duel, duel.rng, director || {});
   }
@@ -277,9 +296,9 @@ export function playWardenTurn(duel, director) {
     duel.exchange += 1;
     afterExchangeBookkeeping(duel, false);
     if (duel.phase !== "end") {
-      duel.phase = "wardenThinking";
-      duel.thinkingMs = duel.demoMode ? 260 : 850;
-      duel.feedback = "LEX breaks your trap. New seed " + duel.lastSeedWord + " - LEX plays first.";
+      duel.phase = "playerTurn";
+      duel.fuse = createFuse(duel.exchange);
+      duel.feedback = "LEX breaks your trap with " + word + ". Start with " + duel.requiredLetter + ".";
       duel.feedbackKind = "heart";
     }
     return { ended: duel.phase === "end", word: word, scored: result.scored, breaksTrap: true };

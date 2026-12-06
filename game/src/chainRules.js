@@ -4,11 +4,12 @@
 
 import { LEXICON_SET, WORDS_BY_START, endsInTrapLetter } from "./lexicon.js";
 
-// Scrabble-like letter values: common letters score 1, rare letters score 8-10.
+// Scrabble-like letter values: vowels and common letters score 1,
+// mid letters score 5-8, and the rare J/Q/X/Z score 8-10.
 export const LETTER_VALUES = {
-  A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1,
-  M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8,
-  Y: 4, Z: 10
+  A: 1, B: 6, C: 6, D: 5, E: 1, F: 8, G: 5, H: 8, I: 1, J: 8, K: 8, L: 1,
+  M: 6, N: 1, O: 1, P: 6, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 8, W: 8, X: 8,
+  Y: 8, Z: 10
 };
 
 // Points for breaking a trap with a long answer.
