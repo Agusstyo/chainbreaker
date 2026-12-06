@@ -650,6 +650,41 @@ export const HOW_TO_LINES = [
   "CONTROLS: TYPE + ENTER submit, BACKSPACE edit, H hint (-25, max 3), P pause, M mute. Click SUBMIT, HINT, or a card."
 ];
 
+// Trap-example strip: ONYX -> XANTHOMA with the chainbreak bonus chip.
+export function drawTrapExampleStrip(ctx, x, y) {
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = PALETTE.trapRed;
+  ctx.font = "800 15px " + FONT_STACK;
+  ctx.fillText("TRAP:", x, y + 19);
+  const trapTile = { entry: { word: "ONYX", by: "warden", points: 0, isTrapEnding: true }, x: x + 62, y: y, width: 104, height: 38, centerX: x + 114, centerY: y + 19 };
+  drawChainTile(ctx, trapTile, false, false);
+  ctx.strokeStyle = PALETTE.parchment;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x + 172, y + 19);
+  ctx.lineTo(x + 196, y + 19);
+  ctx.moveTo(x + 188, y + 11);
+  ctx.lineTo(x + 198, y + 19);
+  ctx.lineTo(x + 188, y + 27);
+  ctx.stroke();
+  const breakTile = { entry: { word: "XANTHOMA", by: "player", points: 0, isTrapEnding: false }, x: x + 204, y: y, width: 188, height: 38, centerX: x + 298, centerY: y + 19 };
+  drawChainTile(ctx, breakTile, true, false);
+  roundedRect(ctx, x + 404, y + 4, 172, 30, 15);
+  ctx.fillStyle = PALETTE.tealGlow;
+  ctx.fill();
+  ctx.fillStyle = "#0c2b28";
+  ctx.font = "800 16px " + CONDENSED_STACK;
+  ctx.textAlign = "center";
+  ctx.fillText("+50 CHAINBREAK", x + 490, y + 20);
+  ctx.textAlign = "left";
+  ctx.fillStyle = PALETTE.mutedText;
+  ctx.font = "600 12px " + FONT_STACK;
+  ctx.fillText("6+ letters", x + 586, y + 12);
+  ctx.fillText("breaks it", x + 586, y + 27);
+}
+
 // Cover scene: title, how-to panel, and the live board after exchange one.
 export function drawCoverScene(ctx, duel) {
   drawBackground(ctx);
@@ -661,17 +696,18 @@ export function drawCoverScene(ctx, duel) {
   ctx.fillStyle = PALETTE.tealGlow;
   ctx.font = "700 20px " + FONT_STACK;
   ctx.fillText("A WORD-CHAIN DUEL AGAINST LEX, THE CHAIN WARDEN", 640, 96);
-  drawPanel(ctx, 40, 132, 730, 324, PALETTE.panelBackground, PALETTE.tealGlow);
+  drawPanel(ctx, 40, 132, 730, 330, PALETTE.panelBackground, PALETTE.tealGlow);
   ctx.textAlign = "left";
   ctx.fillStyle = PALETTE.boneText;
   ctx.font = "800 22px " + CONDENSED_STACK;
   ctx.fillText("HOW TO PLAY", 64, 148);
-  ctx.font = "600 16px " + FONT_STACK;
-  let cursorY = 182;
+  ctx.font = "600 17px " + FONT_STACK;
+  let cursorY = 180;
   for (const line of HOW_TO_LINES) {
-    cursorY = drawWrappedText(ctx, line, 64, cursorY, 682, 21) + 7;
+    cursorY = drawWrappedText(ctx, line, 64, cursorY, 682, 21) + 4;
   }
-  drawPanel(ctx, 794, 132, 446, 324, PALETTE.panelBackground, PALETTE.panelBorder);
+  drawTrapExampleStrip(ctx, 64, Math.min(cursorY + 2, 418));
+  drawPanel(ctx, 794, 132, 446, 330, PALETTE.panelBackground, PALETTE.panelBorder);
   drawWardenPortrait(ctx, 882, 224, 146, duel.wardenMood, 0);
   ctx.textAlign = "left";
   ctx.fillStyle = PALETTE.tealGlow;
